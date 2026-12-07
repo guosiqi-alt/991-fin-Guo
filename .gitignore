@@ -1,0 +1,15 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+*.rds
+*.RDS
+*.tsv
+*.tgz
+1_panel/data/
+1_panel/checks/
+1_panel/work/
+1_panel/results/
+2_replicate/results/
+3_extension/*.csv
+3_extension/*.html
