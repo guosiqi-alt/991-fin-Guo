@@ -6,10 +6,5 @@
 *.RDS
 *.tsv
 *.tgz
-1_panel/data/
-1_panel/checks/
-1_panel/work/
-1_panel/results/
-2_replicate/results/
-3_extension/*.csv
-3_extension/*.html
+AFRE991_HPCC_Guo/work/
+AFRE991_HPCC_Guo/R_library/

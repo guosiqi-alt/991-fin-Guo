@@ -1,38 +1,33 @@
-# SNAP online purchasing and household grocery purchases
+# SNAP online purchasing and the healthfulness of food purchases
 
-This AFRE 991 project adapts [Kuan et al. (2025)](https://doi.org/10.1002/aepp.13528) to the 2018–2021 NielsenIQ Consumer Panel. The replication estimates changes in online shopping and food purchases around each state's SNAP online rollout. The extension compares the Thrifty Food Plan score with the share of grocery dollars spent on fruit, vegetables, and whole grains.
+AFRE 991 · Siqi Guo
 
-## Start here
+This project replicates Tables 1–2 and Figure 1 of [Kuan et al. (2025)](https://doi.org/10.1002/aepp.13528) using the 2018–2021 NielsenIQ Consumer Panel. The extension compares food-plan targets and examines protein, sweetened foods and processed snacks and drinks.
 
-The scripts, public policy input, food-plan targets and references are available to everyone. Running the analysis requires authorized access to the NielsenIQ household data. The three household-level RDS files and the project's estimated tables and figures are omitted from this public repository. See the [Kilts data-use policy](https://www.chicagobooth.edu/research/kilts/research-data/nielseniq/policies) and [guidance for sharing results](https://kiltsdata.chicagobooth.edu/docs/datasets/subscriptions/data-policies/publication-review/).
+## Slides
 
-| Order | Script | Input and result |
-|---|---|---|
-| 1 | [Build the panel](1_panel/00_prepare_panel.R) | Reads the licensed 2018–2021 archives. Uses `food_rules.R`, `finish_panel.R`, `policy_constants.R` and `tfp_targets.csv`. Writes `analysis_panel_2018_2021.rds` and `food_group_dollars_2018_2021.rds` to `1_panel/data/`. |
-| 2 | [Run the replication](2_replicate/02_analysis.R) | Reads the cleaned replication panel and `stay_home_state_month.csv`. Writes Tables 1 and 2 (CSV and HTML), full-precision Table 2 estimates, and two versions of Figure 1 (PNG) to `2_replicate/results/`. |
-| 3 | [Prepare the extension sample](3_extension/03_prepare_extension.R) | Called by Script 4. Reads a separately prepared extension panel, joins the state policy indicator, and calculates the 2018 means and standard deviations. |
-| 4 | [Run the extension](3_extension/04_analyze_extension.R) | Writes the comparison table (CSV and HTML), overall, event-month and cohort estimates, and the baseline scaling statistics to `3_extension/`. |
+- [Project presentation](slides/991_Pre_Guo.pptx)
+- [Discussion](slides/991_Discussion_Guo.pptx)
 
-### Running the scripts with authorized inputs
+## Run on MSU HPCC
 
-Start R in the repository root. If starting from raw archives, first set `root` in `1_panel/00_prepare_panel.R` to the licensed archive directory. Run the following in the approved computing environment.
+The [HPCC submission](AFRE991_HPCC_Guo/) contains the [full instructions](AFRE991_HPCC_Guo/README.Rmd), R scripts, six reference CSVs and 31 output files. The licensed NielsenIQ archives and household records are excluded. [NielsenIQ data-use policies](https://www.chicagobooth.edu/research/kilts/research-data/nielseniq/policies) and [guidance for sharing results](https://kiltsdata.chicagobooth.edu/docs/datasets/subscriptions/data-policies/publication-review/) apply.
 
-```r
-source("1_panel/00_prepare_panel.R", chdir = TRUE)
-file.copy("1_panel/data/analysis_panel_2018_2021.rds", "2_replicate", overwrite = TRUE)
-source("2_replicate/02_analysis.R", chdir = TRUE)
-```
+1. Download the repository ZIP, extract it in writable HPCC scratch space and open `AFRE991_HPCC_Guo/`. This is the folder called `AFRE991_SNAP_Guo/` in the original submission instructions.
+2. Start a fresh RStudio Server session with R 4.3.2 through MSU OnDemand. In [run_all.R](AFRE991_HPCC_Guo/run_all.R), set `raw_dir` on line 3 to the directory containing the five licensed `.tgz` files listed in the instructions. Save the script.
+3. Click **Source** in `run_all.R`. It runs [data cleaning](AFRE991_HPCC_Guo/scripts/01_clean.R), [replication](AFRE991_HPCC_Guo/scripts/02_replication.R) and [extension](AFRE991_HPCC_Guo/scripts/03_extension.R) in order. A new run replaces the included results.
 
-If the cleaned replication panel is already available in the approved environment, place it in `2_replicate/` and run the last line. The extension additionally expects `dga_extension_panel_2018_2021.rds` in the repository root. The scripts in this repository do not build that separate input. Once it is present, run the following from the root.
+## Results
 
-```r
-source("3_extension/04_analyze_extension.R")
-```
+| Analysis | Tables | Figures | Detailed estimates |
+| --- | --- | --- | --- |
+| Replication | [Tables 1–2](AFRE991_HPCC_Guo/output/replication/tables/) | [Figure 1](AFRE991_HPCC_Guo/output/replication/figures/) | [Replication details](AFRE991_HPCC_Guo/output/replication/details/) |
+| Extension | [Tables 3–4](AFRE991_HPCC_Guo/output/extension/tables/) | [Figures 2–6](AFRE991_HPCC_Guo/output/extension/figures/) | [Extension details](AFRE991_HPCC_Guo/output/extension/details/) |
 
 ## Sources and data-use instructions
 
-- **USDA score for the replication.** Kuan et al. (2025) define the household-month score as the inverse of the sum of squared differences between actual and recommended spending shares across 24 food categories. The paper uses USDA’s 2021 Thrifty Food Plan as its benchmark. Appendix 4 of the [USDA report](references/USDA_Thrifty_Food_Plan_2021.pdf) lists market baskets by age and sex. The [USDA workbook](references/USDA_TFP_2021_Market_Basket.xlsx) contains item quantities and costs. The NielsenIQ replication reads its adapted category targets from [tfp_targets.csv](1_panel/tfp_targets.csv). [Original paper and score formula](https://doi.org/10.1002/aepp.13528) · [USDA source files](https://www.fns.usda.gov/cnpp/thrifty-food-plan-2021).
-- **Dietary guidance for the extension.** The [Dietary Guidelines for Americans, 2025–2030](references/Dietary_Guidelines_2025-2030.pdf), 10th edition, were released in January 2026. They motivate the extension’s choice of food groups. The grocery spending share is a measure defined for this project. [Official guidelines page](https://odphp.health.gov/our-work/nutrition-physical-activity/dietary-guidelines/current-dietary-guidelines).
-- **NielsenIQ Consumer Panel instructions.** The University of Chicago Booth Kilts Center describes the households, trips, purchases and projection factors in its [Homescan Consumer Panel guide](https://kiltsdata.chicagobooth.edu/docs/datasets/niq-homescan-panel/). See also its [instructions for accessing and unpacking the data](https://www.chicagobooth.edu/research/kilts/research-data/nielseniq/processes) and [data-use policies](https://www.chicagobooth.edu/research/kilts/research-data/nielseniq/policies).
+- **USDA score.** The replication uses household spending targets reconstructed from the ERS Liberal Food Plan in [Volpe and Okrent (2012)](https://ers.usda.gov/sites/default/files/_laserfiche/publications/43680/33405_eib102.pdf). The extension compares these targets with the paper’s Appendix A2 shares and the [2021 Thrifty Food Plan](references/USDA_Thrifty_Food_Plan_2021.pdf) cited in the paper. The [USDA workbook](references/USDA_TFP_2021_Market_Basket.xlsx) contains costs by age and sex.
+- **Dietary guidance.** The [Dietary Guidelines for Americans, 2025–2030](references/Dietary_Guidelines_2025-2030.pdf) motivate the extension’s measures of protein, likely sweetened foods and selected processed products.
+- **NielsenIQ Consumer Panel instructions.** See the Kilts Center’s [Homescan Consumer Panel guide](https://kiltsdata.chicagobooth.edu/docs/datasets/niq-homescan-panel/) and [instructions for accessing the data](https://www.chicagobooth.edu/research/kilts/research-data/nielseniq/processes).
 - **State stay-at-home policy.** The state-month CSV aggregates daily observations from the [Oxford COVID-19 Government Response Tracker](https://github.com/OxCGRT/USA-covid-policy) and includes pre-pandemic months. The Oxford data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Article attribution.** I-Hung Kuan, Yizao Liu, Jordan W. Jones, and Pei Zhou (2025), “SNAP online purchasing and the healthfulness of food purchases,” *Applied Economic Perspectives and Policy* 47, 914–932. [Publisher and DOI](https://doi.org/10.1002/aepp.13528). The article PDF is included unchanged for noncommercial educational use under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). The repository's MIT license applies to original project code. Third-party reference materials retain their own terms.
